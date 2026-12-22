@@ -146,7 +146,12 @@ def eval_cmd(path: Path = typer.Argument(Path("eval/questions.jsonl"), exists=Tr
     from .evaluate import evaluate
 
     result = evaluate(path, k=k)
-    typer.echo(f"questions={result['questions']} hit_rate@{k}={result[f'hit_rate@{k}']:.2f} mrr={result['mrr']:.2f}")
+    typer.echo(f"questions={result['questions']} scored={result['scored']} hit_rate@{k}={result[f'hit_rate@{k}']:.2f} "
+               f"mrr={result['mrr']:.2f} access_leaks={result['leaks']}")
+    if len(result["kinds"]) > 1:
+        for kind, row in result["kinds"].items():
+            found = f"{row['found']}/{row['scored']}" if row["scored"] else "needs an answer to judge"
+            typer.echo(f"  {kind:14} {found}{'  LEAK' if row['leaks'] else ''}")
     for miss in result["misses"]:
         typer.echo(f"  MISS: {miss['question']}  top={miss['top']}")
     if details:

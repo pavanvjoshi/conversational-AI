@@ -147,11 +147,3 @@ def test_rechunk_rebuilds_from_stored_text_and_keeps_access(settings, tmp_path):
     assert list_chunks(["everyone"], settings=settings) == []
     with connection(settings) as conn:
         assert conn.execute("SELECT metadata->'tags' FROM chunks").fetchone()[0] == ["x"]
-
-
-def test_claude_client_uses_key_from_settings(monkeypatch):
-    from kb.config import Settings
-    from kb.llm import claude_client
-
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    assert claude_client(Settings(_env_file=None, ANTHROPIC_API_KEY="from-dotenv")).api_key == "from-dotenv"

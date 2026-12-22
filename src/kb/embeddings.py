@@ -164,6 +164,15 @@ class OpenAIEmbedder(_EstimatedTokens):
         return self.embed_documents([text])[0]
 
 
+class AzureEmbedder(OpenAIEmbedder):
+    """OpenAI embeddings hosted on Azure. The model name is the Azure deployment name."""
+
+    def __init__(self, deployment: str, dim: int, endpoint: str, api_key: str, api_version: str, batch_size: int = 64):
+        super().__init__(deployment, dim, api_key, batch_size)
+        self.URL = f"{endpoint.rstrip('/')}/openai/deployments/{deployment}/embeddings?api-version={api_version}"
+        self.headers = {"api-key": api_key}
+
+
 _cache: dict[tuple, Embedder] = {}
 
 
@@ -187,6 +196,12 @@ def get_embedder(settings: Settings | None = None) -> Embedder:
             raise RuntimeError("OPENAI_API_KEY is not set")
         embedder = OpenAIEmbedder(settings.embedding_model, settings.embedding_dim,
                                   settings.openai_api_key, settings.embedding_batch_size)
+    elif provider == "azure":
+        if not (settings.azure_openai_api_key and settings.azure_openai_endpoint):
+            raise RuntimeError("AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_API_KEY are not set")
+        embedder = AzureEmbedder(settings.embedding_model, settings.embedding_dim, settings.azure_openai_endpoint,
+                                 settings.azure_openai_api_key, settings.azure_embedding_api_version,
+                                 settings.embedding_batch_size)
     else:
         raise ValueError(f"Unknown embedding provider: {provider}")
     _cache[key] = embedder

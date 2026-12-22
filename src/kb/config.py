@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     store_dir: str = "./data/store"
 
     # Embeddings
-    embedding_provider: str = "local"  # local | voyage | openai | hash
+    embedding_provider: str = "local"  # local | azure | voyage | openai | hash
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     embedding_dim: int = 384
     embedding_batch_size: int = 64
@@ -23,9 +23,10 @@ class Settings(BaseSettings):
     rerank_provider: str = "none"  # none | voyage
     rerank_model: str = "rerank-2.5"
 
-    # Claude
-    answer_model: str = "claude-sonnet-5-5"
-    fast_model: str = "claude-haiku-5-5"
+    # Chat model on Azure OpenAI. The names are your Azure deployment names.
+    answer_model: str = "gpt-5-mini"
+    fast_model: str = "gpt-5-mini"
+    reasoning_effort: str = "low"  # leave empty for models without reasoning
     contextualize: bool = False
 
     # Chunking, in tokens of the embedding model (estimated as chars / 4 for API models).
@@ -54,7 +55,10 @@ class Settings(BaseSettings):
     # API keys use their standard names, without the KB_ prefix
     voyage_api_key: str | None = Field(default=None, validation_alias="VOYAGE_API_KEY")
     openai_api_key: str | None = Field(default=None, validation_alias="OPENAI_API_KEY")
-    anthropic_api_key: str | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY")
+    azure_openai_api_key: str | None = Field(default=None, validation_alias="AZURE_OPENAI_API_KEY")
+    azure_openai_endpoint: str | None = Field(default=None, validation_alias="AZURE_OPENAI_ENDPOINT")
+    azure_gpt_api_version: str = Field(default="2024-10-21", validation_alias="AZURE_GPT_API_VERSION")
+    azure_embedding_api_version: str = Field(default="2024-02-01", validation_alias="AZURE_EMBEDDING_API_VERSION")
 
 
 @lru_cache

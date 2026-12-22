@@ -3,6 +3,9 @@
 address = "localhost"
 maxUploadSize = 100
 
+[client]
+toolbarMode = "minimal"
+
 [browser]
 gatherUsageStats = false
 

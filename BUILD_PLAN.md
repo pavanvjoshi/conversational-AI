@@ -6,7 +6,7 @@ vision, goals and decisions. Every answer cites its sources and shows only what 
 **Approach:** chunk search is one tool, not the foundation. Files are turned into a knowledge layer
 (document cards, a knowledge graph, SQL tables and readable sections), and one lead agent picks the right tool.
 
-Work one phase at a time. Each phase has a prompt to paste into Claude Code and checks that say when it is done.
+Work one phase at a time. Each phase has a prompt to paste into your coding assistant and checks that say when it is done.
 The previous plan is kept in `docs/build-plan-v1.md`.
 
 ---
@@ -148,7 +148,7 @@ under its access rules.
 
 ## Phase 1: Real questions, known bugs, baseline
 
-**Prompt for Claude Code:**
+**Prompt:**
 > Read CLAUDE.md and BUILD_PLAN.md. Start Phase 1. Ingest the folder `<path>`.
 > 1) Done 2026-12-22, see docs/phase1-baseline.md: keyword matching, table headers, short sections, the embedding
 > model's token limit, and the API key in .env.
@@ -156,6 +156,8 @@ under its access rules.
 > 3) Help me write 50 real questions in eval/questions.jsonl. Give each a kind (from the plan), the expected
 > documents, the expected answer and the asker's groups. Include unanswerable and restricted questions.
 > 4) Extend the eval to report results per kind, and to grade answers for correctness and citations.
+> Until real files arrive, use the made-up companies and rules in docs/test-questions.md. Search scores per kind are
+> done; grading answers is not.
 > 5) List files that parsed badly (scanned PDFs, broken tables). Write findings to docs/phase1-baseline.md.
 
 **Done when:** 50 questions written; baseline recorded per kind; known problems fixed; bad parses listed.

@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Enterprise knowledge assistant POC. Users upload files (or we ingest local folders); the system
-stores them, indexes them for hybrid retrieval, and a Claude agent answers questions with citations.
+stores them, indexes them for hybrid retrieval, and an AI agent answers questions with citations.
 The data will grow to enterprise scale, so every change must keep the design scalable and swappable.
 
 ## Architecture (read before changing anything)
@@ -19,7 +19,7 @@ raw file + content.md per version    documents: metadata, ACL, hash, version
    ▲                                     ▲
    │                                     │  search.py: keyword leg + vector leg → RRF → rerank.py
    │                                     │
-agent.py: initial hybrid search → Claude with tools (search_knowledge, list_documents, read_document)
+agent.py: initial hybrid search → chat model (llm.py, Azure OpenAI) with tools (search_knowledge, list_documents, read_document)
    ▲
 api.py (FastAPI) / cli.py (Typer)
 ```
@@ -33,7 +33,7 @@ api.py (FastAPI) / cli.py (Typer)
 3. **`ingest_file` stays idempotent and self-contained** (path in, result out), so it can run as a queue job.
    Unchanged content (same sha256) must cost nothing.
 4. **One embedding model per index.** `kb_meta` records it; `check_embedding_compatible` refuses mixing.
-5. **Providers are behind protocols** (`Embedder`, `Reranker`, `DocumentStore`). Add implementations;
+5. **Providers are behind protocols** (`Embedder`, `Reranker`, `DocumentStore`, `ChatModel`). Add implementations;
    don't hard-code a vendor in pipeline or search code.
 6. **The agent cites sources** with labels from `SourceRegistry` and says "not found" rather than guessing.
 7. All DB access goes through `db.connection()`. All settings come from `config.Settings` (env `KB_*`).
@@ -43,7 +43,7 @@ api.py (FastAPI) / cli.py (Typer)
 ```bash
 docker compose up -d                      # Postgres 17 + pgvector
 uv sync --extra local --extra dev         # deps (local = CPU embeddings via fastembed)
-cp .env.example .env                      # then set ANTHROPIC_API_KEY
+cp .env.example .env                      # then set the AZURE_OPENAI_* values
 uv run kb init-db
 uv run kb ingest ./samples                # or any folder; re-runs are incremental; --prune deletes removed files
 uv run kb search "rollback payments" -k 5 --groups finance
@@ -60,7 +60,7 @@ uv run streamlit run ui/app.py            # visual console on :8501 (needs --ext
 createdb kb_test   # or: docker compose exec db createdb -U kb kb_test
 KB_TEST_DATABASE_URL=postgresql://kb:kb@localhost:5432/kb_test uv run pytest -q
 ```
-- DB tests use the offline `hash` embedder and a fake Claude client: no API keys needed.
+- DB tests use the offline `hash` embedder and a fake chat model: no API keys needed.
 - Every feature gets a test. Retrieval changes must not lower `kb eval` results; report before/after numbers.
 
 ## Conventions

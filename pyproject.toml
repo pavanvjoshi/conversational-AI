@@ -1,10 +1,9 @@
 [project]
 name = "kb-poc"
 version = "0.1.0"
-description = "Enterprise knowledge assistant POC: hybrid ingestion, storage, retrieval and a Claude agent"
+description = "Enterprise knowledge assistant POC: hybrid ingestion, storage, retrieval and an answering agent"
 requires-python = ">=3.11"
 dependencies = [
-    "anthropic>=0.40",
     "fastapi>=0.110",
     "uvicorn[standard]>=0.29",
     "python-multipart>=0.0.9",
@@ -23,6 +22,8 @@ local = ["fastembed>=0.4"]
 dev = ["pytest>=8"]
 # Visual console: uv run streamlit run ui/app.py
 ui = ["streamlit>=1.50", "plotly>=5.20", "pandas>=2.0"]
+# Dummy companies for testing: uv run python eval/generate.py
+testdata = ["python-docx>=1.1", "python-pptx>=1.0", "openpyxl>=3.1", "reportlab>=4.0", "pillow>=10"]
 
 [project.scripts]
 kb = "kb.cli:app"

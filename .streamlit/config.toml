@@ -1,0 +1,11 @@
+[server]
+# The console has no login, so it only listens on this machine.
+address = "localhost"
+maxUploadSize = 100
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#257de0"

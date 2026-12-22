@@ -1,0 +1,8 @@
+{"question": "How do I roll back the payments service?", "expected": ["deploy-runbook"]}
+{"question": "What error rate threshold should the canary stay under?", "expected": ["deploy-runbook"]}
+{"question": "Why did we choose Kafka over RabbitMQ?", "expected": ["adr-007"]}
+{"question": "Who owns the Kafka clusters?", "expected": ["adr-007"]}
+{"question": "How fast must on-call acknowledge a page?", "expected": ["oncall-policy"]}
+{"question": "What happens if the primary on-call does not respond?", "expected": ["oncall-policy"]}
+{"question": "What is the daily meal limit when travelling?", "expected": ["travel-expense"]}
+{"question": "How many retry attempts do internal HTTP clients make?", "expected": ["retry_policy"]}
